@@ -1,0 +1,1828 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文節・単語分けマスター（中学国語）</title>
+<style>
+  :root {
+    --primary: #2563eb;
+    --primary-light: #dbeafe;
+    --primary-dark: #1d4ed8;
+    --accent: #f59e0b;
+    --accent-light: #fef3c7;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --danger: #ef4444;
+    --danger-light: #fee2e2;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    margin: 0;
+    font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 100%);
+    color: white;
+    padding: 13px 20px;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(37, 99, 235, 0.2);
+    flex-shrink: 0;
+  }
+
+  header h1 {
+    margin: 0;
+    font-size: 1.28rem;
+    letter-spacing: 0.05em;
+  }
+
+  .container {
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 14px 16px 18px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+
+  .screen {
+    display: none;
+    width: 100%;
+  }
+
+  .screen.active {
+    display: block;
+    animation: fadeIn 0.2s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ================= START SCREEN (3カラム横並び・コンパクト設計) ================= */
+  .modes-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  .mode-section-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 16px 15px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .mode-header {
+    text-align: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #f1f5f9;
+  }
+
+  .mode-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-weight: bold;
+    font-size: 0.76rem;
+    padding: 2px 12px;
+    border-radius: 999px;
+    margin-bottom: 5px;
+  }
+
+  .mode-badge.m2 { background: #d97706; }
+  .mode-badge.m3 { background: #059669; }
+
+  .mode-heading {
+    font-size: 1.06rem;
+    font-weight: bold;
+    margin: 0;
+  }
+
+  .mode-desc {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin: 3px 0 0;
+    line-height: 1.38;
+  }
+
+  .course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .course-btn {
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 12px;
+    background: #f8fafc;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .course-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12);
+    border-color: var(--primary);
+    background: white;
+  }
+
+  .course-btn .c-name {
+    font-size: 0.95rem;
+    font-weight: bold;
+    color: var(--text);
+  }
+
+  /* 基本レッスン用ボタン */
+  .course-btn.basic-b {
+    background: #e6f7f5;
+    border-color: #5eead4;
+    border-left: 6px solid #0d9488;
+  }
+  .course-btn.basic-b:hover {
+    background: #ccfbf1;
+    border-color: #0d9488;
+  }
+  .course-btn.basic-b .c-name {
+    color: #0f766e;
+  }
+
+  .course-btn.basic-t {
+    background: #fff3e6;
+    border-color: #fdba74;
+    border-left: 6px solid #ea580c;
+  }
+  .course-btn.basic-t:hover {
+    background: #ffedd5;
+    border-color: #ea580c;
+  }
+  .course-btn.basic-t .c-name {
+    color: #c2410c;
+  }
+
+  .course-btn.beg { border-left: 5px solid #38bdf8; }
+  .course-btn.mid { border-left: 5px solid #3b82f6; }
+  .course-btn.adv { border-left: 5px solid #6366f1; }
+  .course-btn.endless {
+    border-left: 5px solid #f59e0b;
+    background: #fffbeb;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 12px;
+  }
+  .course-btn.endless:hover {
+    border-color: #f59e0b;
+    background: #fef3c7;
+  }
+  .course-btn.endless .c-name {
+    color: #b45309;
+  }
+
+  .best-streak-tag {
+    font-size: 0.68rem;
+    background: #fde68a;
+    color: #92400e;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-weight: bold;
+  }
+
+  /* ================= GAME & TUTORIAL SCREEN ================= */
+  .game-wrapper {
+    max-width: 820px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--card);
+    padding: 9px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .home-btn {
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 0.84rem;
+    font-weight: bold;
+    cursor: pointer;
+    color: var(--text);
+  }
+
+  .home-btn:hover {
+    background: #e2e8f0;
+  }
+
+  .course-label {
+    font-weight: bold;
+    font-size: 0.94rem;
+    color: var(--primary-dark);
+  }
+
+  .score-pill {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-weight: bold;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+  }
+
+  .score-pill.streak {
+    background: var(--accent-light);
+    color: #92400e;
+  }
+
+  .score-pill.basic {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
+
+  .game-card {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--border);
+  }
+
+  .instruction-box {
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    margin-bottom: 14px;
+    font-size: 0.92rem;
+  }
+
+  .instruction-box.basic-guide {
+    background: #f0fdfa;
+    border-left-color: #0d9488;
+  }
+
+  .step-pill {
+    display: inline-block;
+    background: var(--primary);
+    color: white;
+    font-size: 0.76rem;
+    font-weight: bold;
+    padding: 2px 9px;
+    border-radius: 999px;
+    margin-right: 6px;
+  }
+
+  .step-pill.step2 {
+    background: var(--accent);
+    color: #451a03;
+  }
+
+  .step-pill.teal {
+    background: #0d9488;
+    color: white;
+  }
+
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .line-sample-b {
+    width: 4px;
+    height: 15px;
+    background: var(--primary);
+    border-radius: 2px;
+  }
+
+  .line-sample-t {
+    width: 4px;
+    height: 15px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* Interactive Sentence Area */
+  .sentence-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px 0;
+    padding: 26px 14px;
+    min-height: 118px;
+    background: #fafafa;
+    border-radius: 12px;
+    border: 2px dashed #cbd5e1;
+    margin-bottom: 16px;
+    user-select: none;
+  }
+
+  .char-box {
+    font-size: 1.95rem;
+    font-weight: bold;
+    padding: 4px 2px;
+    color: var(--text);
+    border-radius: 6px;
+    transition: background 0.2s, opacity 0.2s;
+  }
+
+  /* チュートリアルで現在注目している範囲のハイライト */
+  .char-box.focus-word {
+    background: #fef9c3;
+    box-shadow: 0 2px 0 #facc15;
+  }
+
+  .char-box.dimmed-word {
+    opacity: 0.42;
+  }
+
+  .divider-slot {
+    width: 28px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    border-radius: 6px;
+    transition: background 0.15s;
+  }
+
+  .divider-slot:hover {
+    background: rgba(37, 99, 235, 0.08);
+  }
+
+  .divider-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #cbd5e1;
+    transition: all 0.15s;
+  }
+
+  .divider-slot:hover .divider-dot {
+    background: var(--primary);
+    transform: scale(1.4);
+  }
+
+  .divider-slot.active-bunsetsu .divider-dot,
+  .divider-slot.locked-bunsetsu .divider-dot {
+    width: 5px;
+    height: 44px;
+    border-radius: 3px;
+    background: var(--primary);
+  }
+
+  .divider-slot.active-tango .divider-dot {
+    width: 5px;
+    height: 44px;
+    border-radius: 3px;
+    background: var(--accent);
+  }
+
+  .divider-slot.locked-bunsetsu {
+    cursor: default;
+    background: rgba(37, 99, 235, 0.06);
+  }
+
+  .divider-slot.locked-bunsetsu::after {
+    content: "文節";
+    position: absolute;
+    top: -15px;
+    font-size: 0.62rem;
+    background: var(--primary);
+    color: white;
+    padding: 0 5px;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+
+  .ne-badge {
+    position: absolute;
+    top: -16px;
+    background: #e0f2fe;
+    color: #0369a1;
+    border: 1px solid #7dd3fc;
+    font-size: 0.7rem;
+    font-weight: bold;
+    padding: 0 5px;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: popIn 0.2s ease;
+  }
+
+  .divider-slot.correct-mark::before {
+    content: "○";
+    position: absolute;
+    bottom: -18px;
+    color: var(--success);
+    font-size: 0.88rem;
+    font-weight: bold;
+  }
+
+  .divider-slot.wrong-mark .divider-dot {
+    background: var(--danger) !important;
+  }
+
+  .divider-slot.wrong-mark::before {
+    content: "×";
+    position: absolute;
+    bottom: -18px;
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: bold;
+  }
+
+  .divider-slot.missed-mark::before {
+    content: "ここ";
+    position: absolute;
+    bottom: -18px;
+    color: var(--danger);
+    font-size: 0.66rem;
+    font-weight: bold;
+    white-space: nowrap;
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  .controls {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 11px 20px;
+    font-size: 0.96rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-check {
+    background: var(--primary);
+    color: white;
+    min-width: 160px;
+    box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+  }
+
+  .btn-check:hover {
+    background: var(--primary-dark);
+  }
+
+  .btn-clear {
+    background: #e2e8f0;
+    color: var(--text);
+  }
+
+  .btn-hint {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fcd34d;
+  }
+
+  .btn-next {
+    background: var(--success);
+    color: white;
+    min-width: 170px;
+    box-shadow: 0 3px 8px rgba(16, 185, 129, 0.25);
+  }
+
+  .btn-retry-solo {
+    background: #ea580c;
+    color: white;
+    min-width: 190px;
+    box-shadow: 0 3px 8px rgba(234, 88, 12, 0.25);
+  }
+
+  .btn-result {
+    background: var(--danger);
+    color: white;
+    min-width: 170px;
+    box-shadow: 0 3px 8px rgba(239, 68, 68, 0.25);
+  }
+
+  /* Feedback & Tutorial Explanation Box */
+  .feedback-area {
+    margin-top: 16px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    display: none;
+  }
+
+  .feedback-area.info {
+    display: block;
+    background: #f0fdfa;
+    border: 1px solid #99f6e4;
+    color: #115e59;
+  }
+
+  .feedback-area.success {
+    display: block;
+    background: var(--success-light);
+    border: 1px solid #6ee7b7;
+    color: #064e3b;
+  }
+
+  .feedback-area.error {
+    display: block;
+    background: var(--danger-light);
+    border: 1px solid #fca5a5;
+    color: #7f1d1d;
+  }
+
+  .feedback-title {
+    font-weight: bold;
+    font-size: 1.04rem;
+    margin-bottom: 4px;
+  }
+
+  .breakdown-display {
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: rgba(255, 255, 255, 0.88);
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+
+  .bunsetsu-chip {
+    display: inline-block;
+    border: 2px solid var(--primary);
+    background: white;
+    border-radius: 8px;
+    padding: 3px 8px;
+    margin: 3px;
+    font-weight: bold;
+  }
+
+  .tango-unit {
+    display: inline-block;
+    background: var(--accent-light);
+    border: 1px solid #f59e0b;
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin: 0 2px;
+    color: #78350f;
+  }
+
+  .grammar-note {
+    margin-top: 8px;
+    font-size: 0.84rem;
+    color: #334155;
+    line-height: 1.6;
+  }
+
+  /* ================= RESULT SCREEN ================= */
+  .result-wrapper {
+    max-width: 680px;
+    margin: 0 auto;
+    width: 100%;
+  }
+
+  .result-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 32px 24px;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .result-card.perfect-100 {
+    background: linear-gradient(145deg, #fffbeb 0%, #fef3c7 45%, #fde68a 100%);
+    border: 3px solid #f59e0b;
+    box-shadow: 0 12px 36px rgba(245, 158, 11, 0.35);
+  }
+
+  .trophy-icon {
+    font-size: 3.8rem;
+    margin-bottom: 8px;
+    display: inline-block;
+    animation: bounceTrophy 1.2s infinite alternate;
+  }
+
+  @keyframes bounceTrophy {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(-8px) scale(1.06); }
+  }
+
+  .result-subtitle {
+    font-size: 0.96rem;
+    color: var(--muted);
+    font-weight: bold;
+    margin-bottom: 6px;
+  }
+
+  .result-card.perfect-100 .result-subtitle {
+    color: #92400e;
+  }
+
+  .result-main-score {
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--primary-dark);
+    margin: 8px 0 12px;
+    letter-spacing: 0.03em;
+  }
+
+  .result-card.perfect-100 .result-main-score {
+    font-size: 2.7rem;
+    background: linear-gradient(90deg, #b45309, #d97706, #b45309);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .perfect-banner {
+    display: inline-block;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    padding: 5px 18px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.35);
+  }
+
+  .result-message {
+    font-size: 0.98rem;
+    color: var(--text);
+    max-width: 500px;
+    margin: 0 auto 24px;
+  }
+
+  .result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 10px;
+    height: 16px;
+    top: -20px;
+    opacity: 0.9;
+    animation: fall linear infinite;
+  }
+
+  @keyframes fall {
+    0% { transform: translateY(-20px) rotate(0deg); }
+    100% { transform: translateY(520px) rotate(720deg); }
+  }
+
+  @media (max-width: 780px) {
+    .modes-row {
+      grid-template-columns: 1fr;
+    }
+    .char-box {
+      font-size: 1.65rem;
+    }
+    .divider-slot {
+      width: 24px;
+      height: 48px;
+    }
+    .result-main-score {
+      font-size: 2rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>文節・単語分けマスター</h1>
+</header>
+
+<div class="container">
+
+  <!-- ==================== 1. スタート画面（横並びコンパクト） ==================== -->
+  <div id="startScreen" class="screen active">
+    <div class="modes-row">
+      <!-- モード1 -->
+      <div class="mode-section-card">
+        <div class="mode-header">
+          <span class="mode-badge">モード ①</span>
+          <h2 class="mode-heading">文節分け集中</h2>
+          <p class="mode-desc">「〜ネ」を入れて意味のまとまりごとに区切ります。</p>
+        </div>
+        <div class="course-list">
+          <button class="course-btn basic-b" onclick="startBasicLesson('bunsetsu')">
+            <span class="c-name">🌱 文節分けの基本</span>
+          </button>
+          <button class="course-btn beg" onclick="startGame('bunsetsu', 'beg')">
+            <span class="c-name">初級編</span>
+          </button>
+          <button class="course-btn mid" onclick="startGame('bunsetsu', 'mid')">
+            <span class="c-name">中級編</span>
+          </button>
+          <button class="course-btn adv" onclick="startGame('bunsetsu', 'adv')">
+            <span class="c-name">上級編</span>
+          </button>
+          <button class="course-btn endless" onclick="startGame('bunsetsu', 'endless')">
+            <span class="c-name">🔥 連続正解チャレンジ</span>
+            <span class="best-streak-tag" id="best-bunsetsu">最高記録: 0問</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- モード2 -->
+      <div class="mode-section-card">
+        <div class="mode-header">
+          <span class="mode-badge m2">モード ②</span>
+          <h2 class="mode-heading">単語分け集中</h2>
+          <p class="mode-desc">「1つの意味＝1つの単語」の単位まで区切ります。</p>
+        </div>
+        <div class="course-list">
+          <button class="course-btn basic-t" onclick="startBasicLesson('tango')">
+            <span class="c-name">🌱 単語分けの基本</span>
+          </button>
+          <button class="course-btn beg" onclick="startGame('tango', 'beg')">
+            <span class="c-name">初級編</span>
+          </button>
+          <button class="course-btn mid" onclick="startGame('tango', 'mid')">
+            <span class="c-name">中級編</span>
+          </button>
+          <button class="course-btn adv" onclick="startGame('tango', 'adv')">
+            <span class="c-name">上級編</span>
+          </button>
+          <button class="course-btn endless" onclick="startGame('tango', 'endless')">
+            <span class="c-name">🔥 連続正解チャレンジ</span>
+            <span class="best-streak-tag" id="best-tango">最高記録: 0問</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- モード3 -->
+      <div class="mode-section-card">
+        <div class="mode-header">
+          <span class="mode-badge m3">モード ③</span>
+          <h2 class="mode-heading">文節 ➡ 単語</h2>
+          <p class="mode-desc">文節に区切ったあと、その中を単語に分ける2段階モード。</p>
+        </div>
+        <div class="course-list">
+          <button class="course-btn beg" onclick="startGame('step', 'beg')">
+            <span class="c-name">初級編</span>
+          </button>
+          <button class="course-btn mid" onclick="startGame('step', 'mid')">
+            <span class="c-name">中級編</span>
+          </button>
+          <button class="course-btn adv" onclick="startGame('step', 'adv')">
+            <span class="c-name">上級編</span>
+          </button>
+          <button class="course-btn endless" onclick="startGame('step', 'endless')">
+            <span class="c-name">🔥 連続正解チャレンジ</span>
+            <span class="best-streak-tag" id="best-step">最高記録: 0問</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. ゲーム＆基本レッスン画面 ==================== -->
+  <div id="gameScreen" class="screen">
+    <div class="game-wrapper">
+      <div class="top-bar">
+        <button class="home-btn" onclick="goHome()">◀ コース選択へ戻る</button>
+        <span class="course-label" id="courseTitleDisplay">文節分け集中 ｜ 初級編</span>
+        <span class="score-pill" id="progressPill">第 1 / 10 問</span>
+      </div>
+
+      <div class="game-card">
+        <div class="instruction-box" id="instructionBox">
+          <span id="instructionText">文字の間の「・」をタップして、<strong>文節</strong>に区切ろう。</span>
+        </div>
+
+        <div class="legend">
+          <div class="legend-item"><span class="line-sample-b"></span> 文節の区切り</div>
+          <div class="legend-item"><span class="line-sample-t"></span> 単語の区切り</div>
+        </div>
+
+        <div class="sentence-wrapper" id="sentenceArea"></div>
+
+        <div class="controls" id="controlsArea">
+          <button class="btn btn-hint" id="hintBtn" onclick="toggleHint()">💡 「ネ」のヒント</button>
+          <button class="btn btn-clear" id="clearBtn" onclick="clearUserCuts()">やり直す</button>
+          <button class="btn btn-check" id="checkBtn" onclick="checkAnswer()">答え合わせ</button>
+          <button class="btn btn-next" id="nextStepBtn" style="display:none;" onclick="nextQuestion()">次の問題へ ➡</button>
+          <button class="btn btn-retry-solo" id="retrySoloBtn" style="display:none;" onclick="retryBasicSolo()">別の問題で再挑戦 ➡</button>
+          <button class="btn btn-result" id="toResultBtn" style="display:none;" onclick="showResultScreen()">結果を見る ➡</button>
+        </div>
+
+        <div class="feedback-area" id="feedbackArea"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3. 結果画面 ==================== -->
+  <div id="resultScreen" class="screen">
+    <div class="result-wrapper">
+      <div class="result-card" id="resultCard">
+        <div id="confettiContainer"></div>
+        <div class="trophy-icon" id="resultIcon">🏆</div>
+        <div class="result-subtitle" id="resultCourseLabel">文節分け集中 ｜ 連続正解チャレンジ</div>
+        <div id="perfectBadgeArea"></div>
+        <div class="result-main-score" id="resultScoreText">12問連続正解！</div>
+        <p class="result-message" id="resultMessage">素晴らしい集中力です！記録更新を目指してまた挑戦しよう！</p>
+        <div class="result-actions">
+          <button class="btn btn-check" id="resultRetryBtn" onclick="retrySameCourse()">もう一度挑戦する</button>
+          <button class="btn btn-clear" onclick="goHome()">スタート画面へ戻る</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// 全100問データ（中学文法基準：形容動詞は「だ・です・だっ・でし」まで1単語、意志・勧誘の「う」「よう」は1単語として設定）
+const QUESTIONS = [
+  // 1-20: 初級編
+  { b: [ { w: ["私", "は"], note: "「私」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["本", "を"], note: "「本」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["読む"], note: "「読む」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["犬", "が"], note: "「犬」（動物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["公園", "を"], note: "「公園」（場所を表す）＋「を」（前の言葉にくっつく）" }, { w: ["走る"], note: "「走る」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["空", "が"], note: "「空」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["青い"], note: "「青い」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["母", "が"], note: "「母」（人を表す）＋「が」（前の言葉にくっつく）" }, { w: ["朝ご飯", "を"], note: "「朝ご飯」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["作る"], note: "「作る」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["弟", "は"], note: "「弟」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["毎日"], note: "「毎日」（時を表す1つの言葉）" }, { w: ["牛乳", "を"], note: "「牛乳」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["飲む"], note: "「飲む」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["花", "が"], note: "「花」（植物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["きれいに"], note: "「きれいに」（「きれいだ」が変化した1つの言葉）" }, { w: ["咲く"], note: "「咲く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["先生", "が"], note: "「先生」（人を表す）＋「が」（前の言葉にくっつく）" }, { w: ["黒板", "に"], note: "「黒板」（物を表す）＋「に」（前の言葉にくっつく）" }, { w: ["字", "を"], note: "「字」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["書く"], note: "「書く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["猫", "が"], note: "「猫」（動物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["屋根", "の"], note: "「屋根」（場所を表す）＋「の」（前の言葉にくっつく）" }, { w: ["上", "で"], note: "「上」（位置を表す）＋「で」（前の言葉にくっつく）" }, { w: ["寝る"], note: "「寝る」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["今日", "は"], note: "「今日」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["風", "が"], note: "「風」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["強い"], note: "「強い」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["友達", "と"], note: "「友達」（人を表す）＋「と」（前の言葉にくっつく）" }, { w: ["駅", "まで"], note: "「駅」（場所を表す）＋「まで」（前の言葉にくっつく）" }, { w: ["歩く"], note: "「歩く」（動作を表す1つの言葉）" } ] },
+
+  { b: [ { w: ["鳥", "が"], note: "「鳥」（動物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["空", "を"], note: "「空」（場所を表す）＋「を」（前の言葉にくっつく）" }, { w: ["高く"], note: "「高く」（「高い」が変化した1つの言葉）" }, { w: ["飛ぶ"], note: "「飛ぶ」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["兄", "は"], note: "「兄」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["自転車", "で"], note: "「自転車」（物を表す）＋「で」（前の言葉にくっつく）" }, { w: ["学校", "へ"], note: "「学校」（場所を表す）＋「へ」（前の言葉にくっつく）" }, { w: ["行く"], note: "「行く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["りんご", "は"], note: "「りんご」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["甘い"], note: "「甘い」（味・様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["その"], note: "「その」（後ろの言葉を指し示す1つの言葉）" }, { w: ["山", "は"], note: "「山」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["高い"], note: "「高い」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["春", "に"], note: "「春」（季節を表す）＋「に」（前の言葉にくっつく）" }, { w: ["なる", "と"], note: "「なる」（動作を表す）＋「と」（つなぐ働き）" }, { w: ["桜", "が"], note: "「桜」（植物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["咲く"], note: "「咲く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["雨", "が"], note: "「雨」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["静かに"], note: "「静かに」（「静かだ」が変化した1つの言葉）" }, { w: ["降る"], note: "「降る」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["彼", "は"], note: "「彼」（人を指す）＋「は」（前の言葉にくっつく）" }, { w: ["音楽", "を"], note: "「音楽」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["聴く"], note: "「聴く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["海", "の"], note: "「海」（場所を表す）＋「の」（前の言葉にくっつく）" }, { w: ["水", "は"], note: "「水」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["冷たい"], note: "「冷たい」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["図書館", "で"], note: "「図書館」（場所を表す）＋「で」（前の言葉にくっつく）" }, { w: ["静かに"], note: "「静かに」（「静かだ」が変化した1つの言葉）" }, { w: ["勉強する"], note: "「勉強する」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["妹", "が"], note: "「妹」（人を表す）＋「が」（前の言葉にくっつく）" }, { w: ["楽しそうに"], note: "「楽しそうに」（「楽しそうだ」が変化した1つの言葉）" }, { w: ["笑う"], note: "「笑う」（動作を表す1つの言葉）" } ] },
+
+  // 21-60: 中級編
+  { b: [ { w: ["私", "は"], note: "「私」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["手紙", "を"], note: "「手紙」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["書き", "ます"], note: "「書き」（書く動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["昨日"], note: "「昨日」（時を表す1つの言葉）" }, { w: ["映画", "を"], note: "「映画」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["見", "た"], note: "「見」（見る動作）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["今日", "は"], note: "「今日」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["良い"], note: "「良い」（様子を表す1つの言葉）" }, { w: ["天気", "です"], note: "「天気」（物を表す）＋「です」（丁寧に言い切る）" } ] },
+  { b: [ { w: ["父", "は"], note: "「父」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["新聞", "を"], note: "「新聞」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["読み", "まし", "た"], note: "「読み」（読む動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["星", "が"], note: "「星」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["明るく"], note: "「明るく」（「明るい」が変化した1つの言葉）" }, { w: ["輝き", "ます"], note: "「輝き」（輝く動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["夏休み", "に"], note: "「夏休み」（時を表す）＋「に」（前の言葉にくっつく）" }, { w: ["海", "へ"], note: "「海」（場所を表す）＋「へ」（前の言葉にくっつく）" }, { w: ["行き", "まし", "た"], note: "「行き」（行く動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["部屋", "は"], note: "「部屋」（場所を表す）＋「は」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["静かです"], note: "「静かです」（「静かだ」が丁寧に変化した1つの言葉）" } ] },
+  { b: [ { w: ["朝"], note: "「朝」（時を表す1つの言葉）" }, { w: ["早く"], note: "「早く」（「早い」が変化した1つの言葉）" }, { w: ["起き", "まし", "た"], note: "「起き」（起きる動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["友達", "に"], note: "「友達」（人を表す）＋「に」（前の言葉にくっつく）" }, { w: ["プレゼント", "を"], note: "「プレゼント」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["あげ", "た"], note: "「あげ」（あげる動作）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["彼女", "は"], note: "「彼女」（人を指す）＋「は」（前の言葉にくっつく）" }, { w: ["ピアノ", "が"], note: "「ピアノ」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["上手です"], note: "「上手です」（「上手だ」が丁寧に変化した1つの言葉）" } ] },
+
+  { b: [ { w: ["昨日", "の"], note: "「昨日」（時を表す）＋「の」（前の言葉にくっつく）" }, { w: ["夜", "は"], note: "「夜」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["寒かっ", "た"], note: "「寒かっ」（寒い様子）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["電車", "が"], note: "「電車」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["駅", "に"], note: "「駅」（場所を表す）＋「に」（前の言葉にくっつく）" }, { w: ["着き", "まし", "た"], note: "「着き」（着く動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["みんな", "で"], note: "「みんな」（人を表す）＋「で」（前の言葉にくっつく）" }, { w: ["歌", "を"], note: "「歌」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["歌い", "ます"], note: "「歌い」（歌う動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["机", "の"], note: "「机」（物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["上", "に"], note: "「上」（位置を表す）＋「に」（前の言葉にくっつく）" }, { w: ["鉛筆", "が"], note: "「鉛筆」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["あり", "ます"], note: "「あり」（ある状態）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["川", "で"], note: "「川」（場所を表す）＋「で」（前の言葉にくっつく）" }, { w: ["魚", "を"], note: "「魚」（生き物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["釣り", "まし", "た"], note: "「釣り」（釣る動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["問題", "は"], note: "「問題」（事柄を表す）＋「は」（前の言葉にくっつく）" }, { w: ["簡単だ"], note: "「簡単だ」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["窓", "を"], note: "「窓」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["開け", "て"], note: "「開け」（開ける動作）＋「て」（後ろにつなぐ）" }, { w: ["空気", "を"], note: "「空気」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["入れ", "た"], note: "「入れ」（入れる動作）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["バス", "が"], note: "「バス」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["ゆっくり"], note: "「ゆっくり」（様子を表す1つの言葉）" }, { w: ["走り", "ます"], note: "「走り」（走る動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["祖母", "に"], note: "「祖母」（人を表す）＋「に」（前の言葉にくっつく）" }, { w: ["電話", "を"], note: "「電話」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["かけ", "まし", "た"], note: "「かけ」（かける動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["テスト", "の"], note: "「テスト」（事柄を表す）＋「の」（前の言葉にくっつく）" }, { w: ["結果", "が"], note: "「結果」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["良かっ", "た"], note: "「良かっ」（良い様子）＋「た」（過去を表す）" } ] },
+
+  { b: [ { w: ["私", "は"], note: "「私」（人を表す）＋「は」（前の言葉にくっつく）" }, { w: ["嘘", "を"], note: "「嘘」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["つか", "ない"], note: "「つか」（つく動作）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["今日", "は"], note: "「今日」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["雨", "が"], note: "「雨」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["降ら", "ない"], note: "「降ら」（降る動作）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["鳥", "が"], note: "「鳥」（動物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["木", "の"], note: "「木」（植物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["枝", "に"], note: "「枝」（物を表す）＋「に」（前の言葉にくっつく）" }, { w: ["止まっ", "て"], note: "「止まっ」（止まる動作）＋「て」（後ろにつなぐ）" }, { w: ["いる"], note: "「いる」（状態が続いていることを表す1つの言葉）" } ] },
+  { b: [ { w: ["赤ちゃん", "が"], note: "「赤ちゃん」（人を表す）＋「が」（前の言葉にくっつく）" }, { w: ["すやすや"], note: "「すやすや」（様子を表す1つの言葉）" }, { w: ["眠っ", "て"], note: "「眠っ」（眠る動作）＋「て」（後ろにつなぐ）" }, { w: ["いる"], note: "「いる」（状態が続いていることを表す1つの言葉）" } ] },
+  { b: [ { w: ["時間", "が"], note: "「時間」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["あまり"], note: "「あまり」（程度を表す1つの言葉）" }, { w: ["あり", "ませ", "ん"], note: "「あり」（ある状態）＋「ませ」（丁寧さ）＋「ん」（打ち消し）" } ] },
+  { b: [ { w: ["難しい"], note: "「難しい」（様子を表す1つの言葉）" }, { w: ["漢字", "を"], note: "「漢字」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["調べ", "て"], note: "「調べ」（調べる動作）＋「て」（後ろにつなぐ）" }, { w: ["みる"], note: "「みる」（試しにする意味を添える1つの言葉）" } ] },
+  { b: [ { w: ["誰", "も"], note: "「誰」（人を指す）＋「も」（前の言葉にくっつく）" }, { w: ["まだ"], note: "「まだ」（時・状態を表す1つの言葉）" }, { w: ["教室", "に"], note: "「教室」（場所を表す）＋「に」（前の言葉にくっつく）" }, { w: ["来", "ない"], note: "「来」（来る動作）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["ドア", "に"], note: "「ドア」（物を表す）＋「に」（前の言葉にくっつく）" }, { w: ["鍵", "が"], note: "「鍵」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["かかっ", "て"], note: "「かかっ」（かかる状態）＋「て」（後ろにつなぐ）" }, { w: ["いる"], note: "「いる」（状態が続いていることを表す1つの言葉）" } ] },
+  { b: [ { w: ["甘い"], note: "「甘い」（味・様子を表す1つの言葉）" }, { w: ["お菓子", "は"], note: "「お菓子」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["食べ", "ませ", "ん"], note: "「食べ」（食べる動作）＋「ませ」（丁寧さ）＋「ん」（打ち消し）" } ] },
+  { b: [ { w: ["みんな", "で"], note: "「みんな」（人を表す）＋「で」（前の言葉にくっつく）" }, { w: ["写真", "を"], note: "「写真」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["撮っ", "て"], note: "「撮っ」（撮る動作）＋「て」（後ろにつなぐ）" }, { w: ["おく"], note: "「おく」（準備しておく意味を添える1つの言葉）" } ] },
+
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["道", "は"], note: "「道」（場所を表す）＋「は」（前の言葉にくっつく）" }, { w: ["危なく"], note: "「危なく」（「危ない」が変化した1つの言葉）" }, { w: ["ない"], note: "「ない」（打ち消しの意味を添える1つの言葉）" } ] },
+  { b: [ { w: ["時計", "の"], note: "「時計」（物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["針", "が"], note: "「針」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["動い", "て"], note: "「動い」（動く動作）＋「て」（後ろにつなぐ）" }, { w: ["い", "ない"], note: "「い」（いる状態）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["明日", "は"], note: "「明日」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["学校", "へ"], note: "「学校」（場所を表す）＋「へ」（前の言葉にくっつく）" }, { w: ["行き", "ませ", "ん"], note: "「行き」（行く動作）＋「ませ」（丁寧さ）＋「ん」（打ち消し）" } ] },
+  { b: [ { w: ["ノート", "に"], note: "「ノート」（物を表す）＋「に」（前の言葉にくっつく）" }, { w: ["大切な"], note: "「大切な」（「大切だ」が変化した1つの言葉）" }, { w: ["こと", "を"], note: "「こと」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["書く"], note: "「書く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["遠く", "に"], note: "「遠く」（場所を表す）＋「に」（前の言葉にくっつく）" }, { w: ["富士山", "が"], note: "「富士山」（物の名前を表す）＋「が」（前の言葉にくっつく）" }, { w: ["見え", "て"], note: "「見え」（見える動作）＋「て」（後ろにつなぐ）" }, { w: ["いる"], note: "「いる」（状態が続いていることを表す1つの言葉）" } ] },
+  { b: [ { w: ["宿題", "を"], note: "「宿題」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["まだ"], note: "「まだ」（時・状態を表す1つの言葉）" }, { w: ["終わらせ", "て"], note: "「終わらせ」（終わらせる動作）＋「て」（後ろにつなぐ）" }, { w: ["い", "ない"], note: "「い」（いる状態）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["元気な"], note: "「元気な」（「元気だ」が変化した1つの言葉）" }, { w: ["声", "で"], note: "「声」（物を表す）＋「で」（前の言葉にくっつく）" }, { w: ["挨拶", "を"], note: "「挨拶」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["する"], note: "「する」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["雪", "が"], note: "「雪」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["だんだん"], note: "「だんだん」（変化の様子を表す1つの言葉）" }, { w: ["溶け", "て"], note: "「溶け」（溶ける動作）＋「て」（後ろにつなぐ）" }, { w: ["いく"], note: "「いく」（変化が進む意味を添える1つの言葉）" } ] },
+  { b: [ { w: ["答え", "が"], note: "「答え」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["すぐに"], note: "「すぐに」（時・様子を表す1つの言葉）" }, { w: ["分から", "なかっ", "た"], note: "「分から」（分かる動作）＋「なかっ」（打ち消し）＋「た」（過去）" } ] },
+  { b: [ { w: ["花瓶", "の"], note: "「花瓶」（物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["水", "を"], note: "「水」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["替え", "て"], note: "「替え」（替える動作）＋「て」（後ろにつなぐ）" }, { w: ["おこ", "う"], note: "「おこ」（準備する意味を添える）＋「う」（しようと思う意志を表す）" } ] },
+
+  // 61-100: 上級編
+  { b: [ { w: ["私", "の"], note: "「私」（人を表す）＋「の」（前の言葉にくっつく）" }, { w: ["家", "から", "は"], note: "「家」（場所）＋「から」（出発点）＋「は」（強調してくっつく）" }, { w: ["駅", "が"], note: "「駅」（場所を表す）＋「が」（前の言葉にくっつく）" }, { w: ["近い"], note: "「近い」（様子を表す1つの言葉）" } ] },
+  { b: [ { w: ["図書館", "で", "は"], note: "「図書館」（場所）＋「で」（場所を示す）＋「は」（強調してくっつく）" }, { w: ["静かに"], note: "「静かに」（「静かだ」が変化した1つの言葉）" }, { w: ["し", "ます"], note: "「し」（する動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["あなた", "に", "も"], note: "「あなた」（人を指す）＋「に」（相手を示す）＋「も」（同様の意味を添える）" }, { w: ["きっと"], note: "「きっと」（確信を表す1つの言葉）" }, { w: ["でき", "ます"], note: "「でき」（できる動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["明日", "は"], note: "「明日」（時を表す）＋「は」（前の言葉にくっつく）" }, { w: ["晴れ", "ます", "か"], note: "「晴れ」（晴れる動作）＋「ます」（丁寧さ）＋「か」（質問を表す）" } ] },
+  { b: [ { w: ["これ", "は"], note: "「これ」（物を指す）＋「は」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["面白い"], note: "「面白い」（様子を表す1つの言葉）" }, { w: ["本", "です", "ね"], note: "「本」（物）＋「です」（丁寧な断定）＋「ね」（念押しを表す）" } ] },
+  { b: [ { w: ["友達", "と", "も"], note: "「友達」（人）＋「と」（相手を示す）＋「も」（同様の意味を添える）" }, { w: ["仲良く"], note: "「仲良く」（「仲良い」が変化した1つの言葉）" }, { w: ["遊び", "ます"], note: "「遊び」（遊ぶ動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["ここ", "から", "は"], note: "「ここ」（場所を指す）＋「から」（出発点）＋「は」（強調してくっつく）" }, { w: ["海", "が"], note: "「海」（場所を表す）＋「が」（前の言葉にくっつく）" }, { w: ["よく"], note: "「よく」（「良い」が変化した1つの言葉）" }, { w: ["見える"], note: "「見える」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["日本", "に", "は"], note: "「日本」（国の名前）＋「に」（場所を示す）＋「は」（強調してくっつく）" }, { w: ["美しい"], note: "「美しい」（様子を表す1つの言葉）" }, { w: ["四季", "が"], note: "「四季」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["ある"], note: "「ある」（状態を表す1つの言葉）" } ] },
+  { b: [ { w: ["その"], note: "「その」（後ろの言葉を指し示す1つの言葉）" }, { w: ["話", "は"], note: "「話」（事柄を表す）＋「は」（前の言葉にくっつく）" }, { w: ["本当です", "か"], note: "「本当です」（「本当だ」が丁寧に変化した1つの言葉）＋「か」（質問を表す）" } ] },
+  { b: [ { w: ["ペン", "で", "も"], note: "「ペン」（物）＋「で」（道具を示す）＋「も」（同様の意味を添える）" }, { w: ["鉛筆", "で", "も"], note: "「鉛筆」（物）＋「で」（道具を示す）＋「も」（同様の意味を添える）" }, { w: ["構い", "ませ", "ん"], note: "「構い」（構う動作）＋「ませ」（丁寧さ）＋「ん」（打ち消し）" } ] },
+
+  { b: [ { w: ["夕焼け", "が"], note: "「夕焼け」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["きれいだっ", "た"], note: "「きれいだっ」（「きれいだ」が変化した1つの言葉）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["昨日", "まで", "は"], note: "「昨日」（時）＋「まで」（期限を示す）＋「は」（強調してくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["暖かかっ", "た"], note: "「暖かかっ」（暖かい様子）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["一緒", "に"], note: "「一緒」（状態を表す）＋「に」（前の言葉にくっつく）" }, { w: ["帰り", "ませ", "ん"], note: "「帰り」（帰る動作）＋「ませ」（丁寧さ）＋「ん」（打ち消し）" }, { w: ["か"], note: "「か」（質問・誘いを表す1つの言葉）" } ] },
+  { b: [ { w: ["先生", "に", "も"], note: "「先生」（人）＋「に」（相手を示す）＋「も」（同様の意味を添える）" }, { w: ["お礼", "を"], note: "「お礼」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["言い", "まし", "た"], note: "「言い」（言う動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["窓", "の"], note: "「窓」（物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["外", "に", "は"], note: "「外」（場所）＋「に」（場所を示す）＋「は」（強調してくっつく）" }, { w: ["雪", "が"], note: "「雪」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["積もる"], note: "「積もる」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["荷物", "は"], note: "「荷物」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["重く", "ない", "です"], note: "「重く」（重い様子）＋「ない」（打ち消し）＋「です」（丁寧さ）" } ] },
+  { b: [ { w: ["私", "たち", "は"], note: "「私」（人）＋「たち」（複数を表す）＋「は」（前の言葉にくっつく）" }, { w: ["同じ"], note: "「同じ」（後ろの言葉と等しいことを表す1つの言葉）" }, { w: ["クラス", "です"], note: "「クラス」（集団を表す）＋「です」（丁寧に言い切る）" } ] },
+  { b: [ { w: ["雨", "が"], note: "「雨」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["降り", "そうです"], note: "「降り」（降る動作）＋「そうです」（〜しそうな様子を丁寧に表す1つの言葉）" } ] },
+  { b: [ { w: ["彼", "は"], note: "「彼」（人を指す）＋「は」（前の言葉にくっつく）" }, { w: ["サッカー", "が"], note: "「サッカー」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["好きだっ", "た"], note: "「好きだっ」（「好きだ」が変化した1つの言葉）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["もう少し"], note: "「もう少し」（程度を表す1つの言葉）" }, { w: ["ここ", "で"], note: "「ここ」（場所を指す）＋「で」（前の言葉にくっつく）" }, { w: ["待ち", "ましょ", "う"], note: "「待ち」（待つ動作）＋「ましょ」（丁寧さ）＋「う」（一緒にしようと誘う）" } ] },
+
+  { b: [ { w: ["しかし"], note: "「しかし」（前の文と逆の内容をつなぐ1つの言葉）" }, { w: ["彼", "は"], note: "「彼」（人を指す）＋「は」（前の言葉にくっつく）" }, { w: ["諦め", "なかっ", "た"], note: "「諦め」（諦める動作）＋「なかっ」（打ち消し）＋「た」（過去）" } ] },
+  { b: [ { w: ["だから"], note: "「だから」（理由と結果をつなぐ1つの言葉）" }, { w: ["すぐに"], note: "「すぐに」（時・様子を表す1つの言葉）" }, { w: ["家", "を"], note: "「家」（場所を表す）＋「を」（前の言葉にくっつく）" }, { w: ["出", "た"], note: "「出」（出る動作）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["そして"], note: "「そして」（前の文に内容を付け加える1つの言葉）" }, { w: ["新しい"], note: "「新しい」（様子を表す1つの言葉）" }, { w: ["生活", "が"], note: "「生活」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["始まる"], note: "「始まる」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["もし"], note: "「もし」（仮定の気持ちを表す1つの言葉）" }, { w: ["時間", "が"], note: "「時間」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["あれ", "ば"], note: "「あれ」（ある状態）＋「ば」（「もし〜なら」とつなぐ）" }, { w: ["行き", "ます"], note: "「行き」（行く動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["もっと"], note: "「もっと」（程度を高める1つの言葉）" }, { w: ["大きな"], note: "「大きな」（後ろの言葉の様子を表す1つの言葉）" }, { w: ["声", "で"], note: "「声」（物を表す）＋「で」（前の言葉にくっつく）" }, { w: ["話し", "なさい"], note: "「話し」（話す動作）＋「なさい」（指示・命令を表す）" } ] },
+  { b: [ { w: ["先生", "に"], note: "「先生」（人を表す）＋「に」（前の言葉にくっつく）" }, { w: ["名前", "を"], note: "「名前」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["呼ば", "れ", "た"], note: "「呼ば」（呼ぶ動作）＋「れ」（〜される意味）＋「た」（過去）" } ] },
+  { b: [ { w: ["弟", "に"], note: "「弟」（人を表す）＋「に」（前の言葉にくっつく）" }, { w: ["ケーキ", "を"], note: "「ケーキ」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["食べ", "られ", "た"], note: "「食べ」（食べる動作）＋「られ」（〜される意味）＋「た」（過去）" } ] },
+  { b: [ { w: ["たくさん"], note: "「たくさん」（量を表す1つの言葉）" }, { w: ["本", "を"], note: "「本」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["読む"], note: "「読む」（動作を表す1つの言葉）" }, { w: ["こと", "が"], note: "「こと」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["好きです"], note: "「好きです」（「好きだ」が丁寧に変化した1つの言葉）" } ] },
+  { b: [ { w: ["英語", "が"], note: "「英語」（事柄を表す）＋「が」（前の言葉にくっつく）" }, { w: ["上手に"], note: "「上手に」（「上手だ」が変化した1つの言葉）" }, { w: ["話せ", "ます"], note: "「話せ」（話すことができる動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["夜"], note: "「夜」（時を表す1つの言葉）" }, { w: ["遅く", "まで"], note: "「遅く」（遅い様子）＋「まで」（限界・範囲を表す）" }, { w: ["本", "を"], note: "「本」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["読ん", "だ"], note: "「読ん」（読む動作）＋「だ」（過去を表す）" } ] },
+
+  { b: [ { w: ["春風", "が"], note: "「春風」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["頬", "に"], note: "「頬」（体の部分を表す）＋「に」（前の言葉にくっつく）" }, { w: ["心地よく"], note: "「心地よく」（「心地よい」が変化した1つの言葉）" }, { w: ["吹く"], note: "「吹く」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["大切な"], note: "「大切な」（「大切だ」が変化した1つの言葉）" }, { w: ["約束", "を"], note: "「約束」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["決して"], note: "「決して」（強い打ち消しの気持ちを表す1つの言葉）" }, { w: ["忘れ", "ない"], note: "「忘れ」（忘れる動作）＋「ない」（打ち消しを表す）" } ] },
+  { b: [ { w: ["一生懸命"], note: "「一生懸命」（全力で行う様子を表す1つの言葉）" }, { w: ["練習", "を"], note: "「練習」（事柄を表す）＋「を」（前の言葉にくっつく）" }, { w: ["続け", "まし", "た"], note: "「続け」（続ける動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] },
+  { b: [ { w: ["森", "の"], note: "「森」（場所を表す）＋「の」（前の言葉にくっつく）" }, { w: ["奥", "から"], note: "「奥」（位置を表す）＋「から」（前の言葉にくっつく）" }, { w: ["小鳥", "の"], note: "「小鳥」（動物を表す）＋「の」（前の言葉にくっつく）" }, { w: ["声", "が"], note: "「声」（物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["聞こえる"], note: "「聞こえる」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["この"], note: "「この」（後ろの言葉を指し示す1つの言葉）" }, { w: ["映画", "は"], note: "「映画」（物を表す）＋「は」（前の言葉にくっつく）" }, { w: ["とても"], note: "「とても」（程度を表す1つの言葉）" }, { w: ["感動的でし", "た"], note: "「感動的でし」（「感動的だ」が変化した1つの言葉）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["風邪", "を"], note: "「風邪」（病気を表す）＋「を」（前の言葉にくっつく）" }, { w: ["ひか", "ない"], note: "「ひか」（ひく動作）＋「ない」（打ち消しを表す）" }, { w: ["ように"], note: "「ように」（「ようだ」が変化した1つの言葉）" }, { w: ["気", "を"], note: "「気」（気持ちを表す）＋「を」（前の言葉にくっつく）" }, { w: ["つける"], note: "「つける」（動作を表す1つの言葉）" } ] },
+  { b: [ { w: ["橋", "を"], note: "「橋」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["渡る", "と"], note: "「渡る」（渡る動作）＋「と」（後ろにつなぐ）" }, { w: ["古い"], note: "「古い」（様子を表す1つの言葉）" }, { w: ["お寺", "が"], note: "「お寺」（建物を表す）＋「が」（前の言葉にくっつく）" }, { w: ["あり", "ます"], note: "「あり」（ある状態）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["雲", "が"], note: "「雲」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["流れ", "て"], note: "「流れ」（流れる動作）＋「て」（後ろにつなぐ）" }, { w: ["青空", "が"], note: "「青空」（自然を表す）＋「が」（前の言葉にくっつく）" }, { w: ["広がっ", "た"], note: "「広がっ」（広がる動作）＋「た」（過去を表す）" } ] },
+  { b: [ { w: ["家族", "みんな", "で"], note: "「家族」（人）＋「みんな」（全員を表す）＋「で」（前の言葉にくっつく）" }, { w: ["夕食", "を"], note: "「夕食」（物を表す）＋「を」（前の言葉にくっつく）" }, { w: ["囲み", "ます"], note: "「囲み」（囲む動作）＋「ます」（丁寧さを加える）" } ] },
+  { b: [ { w: ["今日", "も"], note: "「今日」（時を表す）＋「も」（前の言葉にくっつく）" }, { w: ["一日"], note: "「一日」（時・期間を表す1つの言葉）" }, { w: ["楽しく"], note: "「楽しく」（「楽しい」が変化した1つの言葉）" }, { w: ["過ごせ", "まし", "た"], note: "「過ごせ」（過ごすことができた動作）＋「まし」（丁寧さ）＋「た」（過去）" } ] }
+];
+
+// 基本レッスン（ステップ1：自分の頭で考えながら1つずつ進める問題データ）
+const BASIC_GUIDED_DATA = {
+  bunsetsu: {
+    question: {
+      b: [
+        { w: ["私", "は"], note: "「私」（人を表す）＋「は」（前の言葉にくっつく）" },
+        { w: ["昨日"], note: "「昨日」（時を表す1つの言葉）" },
+        { w: ["本", "を"], note: "「本」（物を表す）＋「を」（前の言葉にくっつく）" },
+        { w: ["読み", "まし", "た"], note: "「読み」（読む動作）＋「まし」（丁寧さ）＋「た」（過去）" }
+      ]
+    },
+    steps: [
+      {
+        focusRange: [0, 1], // 「私は」
+        targetSlot: 1,      // 「は」の後ろ
+        prompt: "【第1の文節】まず文の最初から<strong>最初の文節</strong>の切れ目を探そう！声に出して「〜ネ」と入れても不自然にならない場所はどこ？（『私』の後ろ？『は』の後ろ？）",
+        wrongHints: {
+          0: "「私<strong>ネ</strong>は…」と途中で「ネ」を入れると不自然ですね！「は」は前の言葉にくっつく言葉なので、「私は」までで1つのまとまりです。もう一度考えてみよう！"
+        },
+        defaultWrongHint: "もう少し前の方で意味が一度区切れます。「私は<strong>ネ</strong>…」と区切れる場所を探してみよう！",
+        successMsg: "⭕ その通り！「私は<strong>ネ</strong>」で自然に区切れます。「は」は前の言葉にくっついて1つの文節を作ります。"
+      },
+      {
+        focusRange: [2, 3], // 「昨日」
+        targetSlot: 3,      // 「日」の後ろ
+        prompt: "【第2の文節】次は「昨日」のまわりの切れ目を探そう！どこに「ネ」を入れると自然かな？",
+        wrongHints: {
+          2: "「昨<strong>ネ</strong>日」だと漢字1文字でバラバラになってしまいます！「昨日」で1つの意味を表す言葉なので、そのすぐ後ろで区切ってみよう！"
+        },
+        defaultWrongHint: "「昨日<strong>ネ</strong>…」と声に出して、意味が通じる区切りを探してみよう！",
+        successMsg: "⭕ 正解！「昨日<strong>ネ</strong>」で区切れます。「昨日」はそれ1つで意味が通じる言葉なので、ここで文節が切れます。"
+      },
+      {
+        focusRange: [4, 5], // 「本を」
+        targetSlot: 5,      // 「を」の後ろ
+        prompt: "【第3の文節】あと1か所！「本を」のまとまりはどこまでかな？「〜ネ」を入れて考えてみよう。",
+        wrongHints: {
+          4: "「本<strong>ネ</strong>を…」だと「を」が取り残されてしまいます！「を」も前の言葉にくっつく言葉なので、「本を」の後ろで区切ろう！"
+        },
+        defaultWrongHint: "「本を<strong>ネ</strong>…」と自然に区切れる場所をタップしてみよう！",
+        successMsg: "🎉 完璧です！「私は ／ 昨日 ／ 本を ／ 読みました」と4つの文節に分かれました。最後の「読みました」は後ろに続く言葉がないので区切りは不要です！"
+      }
+    ]
+  },
+  tango: {
+    question: {
+      b: [
+        { w: ["私", "は"], note: "「私」（人を表す）＋「は」（前の言葉にくっつく）" },
+        { w: ["本", "を"], note: "「本」（物を表す）＋「を」（前の言葉にくっつく）" },
+        { w: ["読み", "まし", "た"], note: "「読み」（読む動作）＋「まし」（丁寧さ）＋「た」（過去）" }
+      ]
+    },
+    presetBunsetsuCuts: [1, 3],
+    steps: [
+      {
+        focusRange: [0, 1], // 「私は」
+        targetSlot: 0,      // 「私」と「は」の間
+        prompt: "【文節①：私は】単語分けの基本は<strong>「1つの意味 ＝ 1つの単語」</strong>！青線で区切られた「私は」を、意味ごとに2つの単語に分けよう。どこで切れるかな？",
+        defaultWrongHint: "今は黄色く塗られた「私は」の中だけを見てみよう！「私」と「は」のあいだをタップできるかな？",
+        successMsg: "⭕ ばっちり！「私（人を表す意味）」と「は（前の言葉にくっつく働き）」の2つの単語に分かれました。"
+      },
+      {
+        focusRange: [2, 3], // 「本を」
+        targetSlot: 2,      // 「本」と「を」の間
+        prompt: "【文節②：本を】次は黄色い「本を」の中も<strong>「1つの意味 ＝ 1つの単語」</strong>で分けてみよう！どこで切れるかな？",
+        defaultWrongHint: "今は黄色く塗られた「本を」の中を見てみよう！「本」と「を」のあいだをタップしよう。",
+        successMsg: "⭕ その通り！「本（物を表す意味）」と「を（前の言葉にくっつく働き）」の2つの単語に分かれました。"
+      },
+      {
+        focusRange: [4, 8], // 「読みました」
+        targetSlot: 5,      // 「み」（index 5）と「ま」（index 6）の間 ＝ 読み｜ました
+        prompt: "【文節③：読みました（1つ目）】最後は「読みました」を<strong>「1つの意味 ＝ 1つの単語」</strong>で分けるよ！まず<strong>「読む」という動作を表す部分</strong>と、<strong>それ以外の部分（丁寧さや過去を表す部分）</strong>の境目はどこ？",
+        wrongHints: {
+          4: "「読｜みました」だと「読」だけになってしまい、「読む」という動作の意味が途中で切れてしまいます。「読み」までが「読む」という1つの動作なので、「読み」のすぐ後ろをタップしよう！",
+          6: "そこだと「読みま｜した」になってしまいます。「読む」という動作を表すのは「読み」まで！「読み」のすぐ後ろを探してみよう。",
+          7: "そこも正解の切れ目だけど、先に「読み（読む動作）」と「ました（丁寧＋過去）」の境目から切ってみよう！"
+        },
+        defaultWrongHint: "今は黄色い「読みました」の中を見てみよう！「読み（読むという動作）」と「ました」のあいだを探してみよう。",
+        successMsg: "⭕ 大正解！「読み」までが『読む』という1つの動作（単語）です！"
+      },
+      {
+        focusRange: [4, 8], // 「読みました」
+        targetSlot: 7,      // 「し」（index 7）と「た」（index 8）の間 ＝ まし｜た
+        prompt: "【文節③：読みました（2つ目）】残った「ました」の中にも2つの意味が入っているよ！<strong>丁寧さを加える「まし」</strong>と、<strong>過去を表す「た」</strong>を分けてみよう！",
+        wrongHints: {
+          4: "「読｜み」のあいだは同じ「読む」という動作の中なので切れません。「まし」と「た」のあいだを探してみよう！",
+          6: "「ま｜した」だと「ま」と「した」に分かれて意味が通じなくなってしまいます。「丁寧さを表す『まし』」と「過去を表す『た』」のあいだをタップしよう！"
+        },
+        defaultWrongHint: "残っている「ました」の中で、丁寧さを加える「まし」と、過去を表す「た」のあいだをタップしよう！",
+        successMsg: "🎉 完璧です！「私 / は / 本 / を / 読み / まし / た」の7つの単語に『1つの意味＝1つの単語』で正しく分けられました！"
+      }
+    ]
+  }
+};
+
+// ゲーム進行状態
+let sessionState = {
+  mode: 'bunsetsu',     // 'bunsetsu' | 'tango' | 'step'
+  course: 'beg',        // 'basic' | 'beg' | 'mid' | 'adv' | 'endless'
+  basicStage: 1,        // course === 'basic' のとき 1:考えながら練習, 2:一人で練習(1~20問)
+  guidedStepIndex: 0,
+  wrongSlotInGuided: null,
+  usedSoloIndices: new Set(),
+  queue: [],
+  qPointer: 0,
+  correctCount: 0,
+  stepPhase: 1,
+  userCuts: new Set(),
+  lockedBunsetsuCuts: new Set(),
+  showHint: false,
+  isQuestionFinished: false
+};
+
+const MODE_NAMES = {
+  bunsetsu: '文節分け集中',
+  tango: '単語分け集中',
+  step: '文節 ➡ 単語'
+};
+
+const COURSE_NAMES = {
+  basic: '基本レッスン',
+  beg: '初級編',
+  mid: '中級編',
+  adv: '上級編',
+  endless: '連続正解チャレンジ'
+};
+
+let bestStreaks = { bunsetsu: 0, tango: 0, step: 0 };
+
+function loadBestStreaks() {
+  try {
+    const saved = localStorage.getItem('bunsetsu_tango_best_streaks');
+    if (saved) {
+      bestStreaks = Object.assign(bestStreaks, JSON.parse(saved));
+    }
+  } catch (e) {}
+  updateBestStreakBadges();
+}
+
+function saveBestStreaks() {
+  try {
+    localStorage.setItem('bunsetsu_tango_best_streaks', JSON.stringify(bestStreaks));
+  } catch (e) {}
+  updateBestStreakBadges();
+}
+
+function updateBestStreakBadges() {
+  document.getElementById('best-bunsetsu').textContent = `最高記録: ${bestStreaks.bunsetsu}問`;
+  document.getElementById('best-tango').textContent = `最高記録: ${bestStreaks.tango}問`;
+  document.getElementById('best-step').textContent = `最高記録: ${bestStreaks.step}問`;
+}
+
+function shuffleArray(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function switchScreen(screenId) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screenId).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goHome() {
+  updateBestStreakBadges();
+  switchScreen('startScreen');
+}
+
+// ================= 基本レッスン開始 =================
+function startBasicLesson(mode) {
+  sessionState.mode = mode;
+  sessionState.course = 'basic';
+  sessionState.basicStage = 1;
+  sessionState.guidedStepIndex = 0;
+  sessionState.wrongSlotInGuided = null;
+  sessionState.usedSoloIndices.clear();
+  sessionState.userCuts.clear();
+  sessionState.lockedBunsetsuCuts.clear();
+  sessionState.isQuestionFinished = false;
+
+  setupBasicStage1();
+  switchScreen('gameScreen');
+}
+
+function setupBasicStage1() {
+  sessionState.basicStage = 1;
+  sessionState.guidedStepIndex = 0;
+  sessionState.wrongSlotInGuided = null;
+  sessionState.userCuts.clear();
+  sessionState.lockedBunsetsuCuts.clear();
+  sessionState.isQuestionFinished = false;
+
+  const guided = BASIC_GUIDED_DATA[sessionState.mode];
+  if (guided.presetBunsetsuCuts) {
+    guided.presetBunsetsuCuts.forEach(s => sessionState.lockedBunsetsuCuts.add(s));
+  }
+
+  const instBox = document.getElementById('instructionBox');
+  instBox.className = 'instruction-box basic-guide';
+
+  document.getElementById('courseTitleDisplay').textContent = `🌱 ${MODE_NAMES[sessionState.mode]}の基本`;
+  const pill = document.getElementById('progressPill');
+  pill.className = 'score-pill basic';
+  pill.textContent = `ステップ 1 / 2：考えながら練習`;
+
+  document.getElementById('hintBtn').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('nextStepBtn').style.display = 'none';
+  document.getElementById('retrySoloBtn').style.display = 'none';
+  document.getElementById('toResultBtn').style.display = 'none';
+
+  const fb = document.getElementById('feedbackArea');
+  fb.className = 'feedback-area info';
+  fb.innerHTML = `<div class="feedback-title">💡 考え方のコツ</div>
+    <div>${sessionState.mode === 'bunsetsu'
+      ? '文節は<strong>「〜ネ」と入れて不自然にならない最小のまとまり</strong>です。黄色くハイライトされた部分の後ろの切れ目を自分で探してタップしよう！'
+      : '単語分けの合言葉は<strong>「1つの意味 ＝ 1つの単語」</strong>です。青線で区切られた文節の枠ごとに、意味が変わる切れ目を自分で探してタップしよう！'}</div>`;
+
+  updateGuidedStepUI();
+}
+
+function updateGuidedStepUI() {
+  const guided = BASIC_GUIDED_DATA[sessionState.mode];
+  const stepObj = guided.steps[sessionState.guidedStepIndex];
+  const instEl = document.getElementById('instructionText');
+  instEl.innerHTML = `<span class="step-pill teal">考える練習 ${sessionState.guidedStepIndex + 1} / ${guided.steps.length}</span> ${stepObj.prompt}`;
+  renderBasicGuidedSentence();
+}
+
+function renderBasicGuidedSentence() {
+  const area = document.getElementById('sentenceArea');
+  area.innerHTML = '';
+  const guided = BASIC_GUIDED_DATA[sessionState.mode];
+  const { chars } = parseQuestion(guided.question);
+  const currentStep = (!sessionState.isQuestionFinished && sessionState.guidedStepIndex < guided.steps.length)
+    ? guided.steps[sessionState.guidedStepIndex]
+    : null;
+
+  chars.forEach((ch, idx) => {
+    const charDiv = document.createElement('div');
+    charDiv.className = 'char-box';
+    charDiv.textContent = ch;
+
+    if (currentStep && currentStep.focusRange) {
+      const [start, end] = currentStep.focusRange;
+      if (idx >= start && idx <= end) {
+        charDiv.classList.add('focus-word');
+      } else {
+        charDiv.classList.add('dimmed-word');
+      }
+    }
+
+    area.appendChild(charDiv);
+
+    if (idx < chars.length - 1) {
+      const slot = document.createElement('div');
+      slot.className = 'divider-slot';
+
+      const dot = document.createElement('div');
+      dot.className = 'divider-dot';
+      slot.appendChild(dot);
+
+      if (sessionState.lockedBunsetsuCuts.has(idx)) {
+        slot.classList.add('locked-bunsetsu');
+      } else if (sessionState.userCuts.has(idx)) {
+        slot.classList.add(sessionState.mode === 'bunsetsu' ? 'active-bunsetsu' : 'active-tango');
+        slot.classList.add('correct-mark');
+        if (sessionState.mode === 'bunsetsu') {
+          const ne = document.createElement('span');
+          ne.className = 'ne-badge';
+          ne.textContent = 'ネ';
+          slot.appendChild(ne);
+        }
+      } else {
+        if (sessionState.wrongSlotInGuided === idx) {
+          slot.classList.add('wrong-mark');
+        }
+        if (!sessionState.isQuestionFinished) {
+          slot.onclick = () => handleGuidedTap(idx);
+        }
+      }
+
+      area.appendChild(slot);
+    }
+  });
+}
+
+function handleGuidedTap(slotIdx) {
+  if (sessionState.isQuestionFinished) return;
+  const guided = BASIC_GUIDED_DATA[sessionState.mode];
+  const stepObj = guided.steps[sessionState.guidedStepIndex];
+  const fb = document.getElementById('feedbackArea');
+
+  if (slotIdx !== stepObj.targetSlot) {
+    sessionState.wrongSlotInGuided = slotIdx;
+    renderBasicGuidedSentence();
+    const specificHint = (stepObj.wrongHints && stepObj.wrongHints[slotIdx])
+      ? stepObj.wrongHints[slotIdx]
+      : stepObj.defaultWrongHint;
+    fb.className = 'feedback-area error';
+    fb.innerHTML = `<div class="feedback-title">🤔 おっと、そこではないみたい！もう一度考えてみよう</div>
+      <div>${specificHint}</div>`;
+    return;
+  }
+
+  // 正解タップ
+  sessionState.wrongSlotInGuided = null;
+  sessionState.userCuts.add(slotIdx);
+  fb.className = 'feedback-area success';
+
+  if (sessionState.guidedStepIndex < guided.steps.length - 1) {
+    fb.innerHTML = `<div class="feedback-title">${stepObj.successMsg}</div>
+      <div>次の黄色い部分を見て、同じように切れ目を探してみよう！</div>`;
+    sessionState.guidedStepIndex++;
+    updateGuidedStepUI();
+  } else {
+    // ステップ1完了 -> ステップ2（一人練習）へ
+    sessionState.isQuestionFinished = true;
+    renderBasicGuidedSentence();
+    document.getElementById('instructionText').innerHTML = `<span class="step-pill teal">考える練習クリア！</span> つぎはヒントなしで自分ひとりで1問解いてみよう！`;
+    fb.innerHTML = `<div class="feedback-title">${stepObj.successMsg}</div>` + buildBreakdownHTML(guided.question);
+    const nextBtn = document.getElementById('nextStepBtn');
+    nextBtn.style.display = 'inline-block';
+    nextBtn.textContent = '自分ひとりで練習する ➡';
+  }
+}
+
+function startBasicSoloStage() {
+  sessionState.basicStage = 2;
+  sessionState.userCuts.clear();
+  sessionState.lockedBunsetsuCuts.clear();
+  sessionState.isQuestionFinished = false;
+
+  // 1〜20問（index 0〜19）から未出題のものをランダム選択
+  let candidates = [];
+  for (let i = 0; i < 20; i++) {
+    if (!sessionState.usedSoloIndices.has(i)) candidates.push(i);
+  }
+  if (candidates.length === 0) {
+    sessionState.usedSoloIndices.clear();
+    for (let i = 0; i < 20; i++) candidates.push(i);
+  }
+  const chosenIdx = candidates[Math.floor(Math.random() * candidates.length)];
+  sessionState.usedSoloIndices.add(chosenIdx);
+  sessionState.queue = [chosenIdx];
+  sessionState.qPointer = 0;
+
+  const instBox = document.getElementById('instructionBox');
+  instBox.className = 'instruction-box';
+
+  document.getElementById('courseTitleDisplay').textContent = `🌱 ${MODE_NAMES[sessionState.mode]}の基本`;
+  const pill = document.getElementById('progressPill');
+  pill.className = 'score-pill basic';
+  pill.textContent = `ステップ 2 / 2：自分ひとりで挑戦！`;
+
+  const fb = document.getElementById('feedbackArea');
+  fb.className = 'feedback-area';
+  fb.innerHTML = '';
+
+  document.getElementById('checkBtn').style.display = 'inline-block';
+  document.getElementById('clearBtn').style.display = 'inline-block';
+  document.getElementById('nextStepBtn').style.display = 'none';
+  document.getElementById('retrySoloBtn').style.display = 'none';
+  document.getElementById('toResultBtn').style.display = 'none';
+
+  const instEl = document.getElementById('instructionText');
+  const hintBtn = document.getElementById('hintBtn');
+  if (sessionState.mode === 'bunsetsu') {
+    instEl.innerHTML = `さっきの練習を思い出して、自分の力で<strong>文節</strong>に区切ってみよう！`;
+    hintBtn.style.display = 'inline-block';
+  } else {
+    instEl.innerHTML = `さっきの練習を思い出して、「1つの意味＝1つの単語」で<strong>単語</strong>まで区切ってみよう！`;
+    hintBtn.style.display = 'none';
+  }
+
+  renderSentence();
+}
+
+function retryBasicSolo() {
+  startBasicSoloStage();
+}
+
+// ================= 通常コース・連続チャレンジ開始 =================
+function startGame(mode, course) {
+  sessionState.mode = mode;
+  sessionState.course = course;
+  sessionState.qPointer = 0;
+  sessionState.correctCount = 0;
+
+  const instBox = document.getElementById('instructionBox');
+  instBox.className = 'instruction-box';
+
+  let pool = [];
+  if (course === 'beg') {
+    for (let i = 0; i < 20; i++) pool.push(i);
+    sessionState.queue = shuffleArray(pool).slice(0, 10);
+  } else if (course === 'mid') {
+    for (let i = 20; i < 60; i++) pool.push(i);
+    sessionState.queue = shuffleArray(pool).slice(0, 10);
+  } else if (course === 'adv') {
+    for (let i = 60; i < 100; i++) pool.push(i);
+    sessionState.queue = shuffleArray(pool).slice(0, 10);
+  } else if (course === 'endless') {
+    for (let i = 0; i < QUESTIONS.length; i++) pool.push(i);
+    sessionState.queue = shuffleArray(pool);
+  }
+
+  prepareQuestion();
+  switchScreen('gameScreen');
+}
+
+function retrySameCourse() {
+  if (sessionState.course === 'basic') {
+    startBasicLesson(sessionState.mode);
+  } else {
+    startGame(sessionState.mode, sessionState.course);
+  }
+}
+
+function prepareQuestion() {
+  sessionState.stepPhase = 1;
+  sessionState.userCuts.clear();
+  sessionState.lockedBunsetsuCuts.clear();
+  sessionState.isQuestionFinished = false;
+
+  const fb = document.getElementById('feedbackArea');
+  fb.className = 'feedback-area';
+  fb.innerHTML = '';
+
+  document.getElementById('checkBtn').style.display = 'inline-block';
+  document.getElementById('clearBtn').style.display = 'inline-block';
+  document.getElementById('nextStepBtn').style.display = 'none';
+  document.getElementById('retrySoloBtn').style.display = 'none';
+  document.getElementById('toResultBtn').style.display = 'none';
+
+  renderGameUI();
+}
+
+function parseQuestion(qObj) {
+  let chars = [];
+  let bunsetsuBoundaries = new Set();
+  let tangoBoundaries = new Set();
+  let charPos = 0;
+
+  qObj.b.forEach((bItem, bIdx) => {
+    const words = bItem.w;
+    words.forEach((word, wIdx) => {
+      for (let ch of word) {
+        chars.push(ch);
+        charPos++;
+      }
+      if (!(bIdx === qObj.b.length - 1 && wIdx === words.length - 1)) {
+        tangoBoundaries.add(charPos - 1);
+      }
+    });
+    if (bIdx < qObj.b.length - 1) {
+      bunsetsuBoundaries.add(charPos - 1);
+    }
+  });
+
+  return { chars, bunsetsuBoundaries, tangoBoundaries };
+}
+
+function renderGameUI() {
+  const { mode, course, qPointer, queue, correctCount, stepPhase } = sessionState;
+  document.getElementById('courseTitleDisplay').textContent = `${MODE_NAMES[mode]} ｜ ${COURSE_NAMES[course]}`;
+
+  const pill = document.getElementById('progressPill');
+  if (course === 'endless') {
+    pill.className = 'score-pill streak';
+    pill.textContent = `🔥 現在 ${correctCount} 問連続正解中（第 ${qPointer + 1} / 100 問）`;
+  } else {
+    pill.className = 'score-pill';
+    pill.textContent = `第 ${qPointer + 1} / ${queue.length} 問（正解: ${correctCount}）`;
+  }
+
+  const instEl = document.getElementById('instructionText');
+  const hintBtn = document.getElementById('hintBtn');
+
+  if (mode === 'bunsetsu') {
+    instEl.innerHTML = `文字の間の「・」をタップして、<strong>文節</strong>に区切ろう。（「〜ネ」と不自然にならないところで切る）`;
+    hintBtn.style.display = sessionState.isQuestionFinished ? 'none' : 'inline-block';
+  } else if (mode === 'tango') {
+    instEl.innerHTML = `文字の間の「・」をタップして、「1つの意味＝1つの単語」の単位まで<strong>単語</strong>に区切ろう。`;
+    hintBtn.style.display = 'none';
+  } else if (mode === 'step') {
+    if (stepPhase === 1) {
+      instEl.innerHTML = `<span class="step-pill">STEP 1 / 2</span> まずは<strong>文節</strong>に区切ろう！`;
+      hintBtn.style.display = sessionState.isQuestionFinished ? 'none' : 'inline-block';
+    } else {
+      instEl.innerHTML = `<span class="step-pill step2">STEP 2 / 2</span> 文節は完成！次は文節の中を<strong>単語</strong>に分けよう！`;
+      hintBtn.style.display = 'none';
+    }
+  }
+
+  renderSentence();
+}
+
+function toggleCut(slotIdx) {
+  if (sessionState.isQuestionFinished) return;
+  if (sessionState.course === 'basic' && sessionState.basicStage === 1) return;
+  if (sessionState.mode === 'step' && sessionState.stepPhase === 2 && sessionState.lockedBunsetsuCuts.has(slotIdx)) {
+    return;
+  }
+  if (sessionState.userCuts.has(slotIdx)) {
+    sessionState.userCuts.delete(slotIdx);
+  } else {
+    sessionState.userCuts.add(slotIdx);
+  }
+  renderSentence();
+}
+
+function clearUserCuts() {
+  if (sessionState.isQuestionFinished) return;
+  sessionState.userCuts.clear();
+  renderSentence();
+}
+
+function toggleHint() {
+  sessionState.showHint = !sessionState.showHint;
+  document.getElementById('hintBtn').textContent = sessionState.showHint ? '💡 ヒントを隠す' : '💡 「ネ」のヒント';
+  renderSentence();
+}
+
+function renderSentence(evaluation = null) {
+  const area = document.getElementById('sentenceArea');
+  area.innerHTML = '';
+  const qObj = QUESTIONS[sessionState.queue[sessionState.qPointer]];
+  const { chars } = parseQuestion(qObj);
+
+  chars.forEach((ch, idx) => {
+    const charDiv = document.createElement('div');
+    charDiv.className = 'char-box';
+    charDiv.textContent = ch;
+    area.appendChild(charDiv);
+
+    if (idx < chars.length - 1) {
+      const slot = document.createElement('div');
+      slot.className = 'divider-slot';
+      slot.onclick = () => toggleCut(idx);
+
+      const dot = document.createElement('div');
+      dot.className = 'divider-dot';
+      slot.appendChild(dot);
+
+      const isBunsetsuPhase = (sessionState.mode === 'bunsetsu') || (sessionState.mode === 'step' && sessionState.stepPhase === 1);
+
+      if (sessionState.mode === 'step' && sessionState.stepPhase === 2 && sessionState.lockedBunsetsuCuts.has(idx)) {
+        slot.classList.add('locked-bunsetsu');
+      } else if (sessionState.userCuts.has(idx)) {
+        slot.classList.add(isBunsetsuPhase ? 'active-bunsetsu' : 'active-tango');
+        if (sessionState.showHint && isBunsetsuPhase) {
+          const ne = document.createElement('span');
+          ne.className = 'ne-badge';
+          ne.textContent = 'ネ';
+          slot.appendChild(ne);
+        }
+      }
+
+      if (evaluation) {
+        const { targetSet, actualSet } = evaluation;
+        const inTarget = targetSet.has(idx);
+        const inActual = actualSet.has(idx);
+        if (inTarget && inActual) {
+          slot.classList.add('correct-mark');
+        } else if (!inTarget && inActual) {
+          slot.classList.add('wrong-mark');
+        } else if (inTarget && !inActual) {
+          slot.classList.add('missed-mark');
+        }
+      }
+
+      area.appendChild(slot);
+    }
+  });
+}
+
+function checkAnswer() {
+  const qObj = QUESTIONS[sessionState.queue[sessionState.qPointer]];
+  const { bunsetsuBoundaries, tangoBoundaries } = parseQuestion(qObj);
+
+  const isBunsetsuPhase = (sessionState.mode === 'bunsetsu') || (sessionState.mode === 'step' && sessionState.stepPhase === 1);
+  const targetSet = isBunsetsuPhase ? bunsetsuBoundaries : tangoBoundaries;
+
+  const actualSet = new Set(sessionState.userCuts);
+  if (sessionState.mode === 'step' && sessionState.stepPhase === 2) {
+    sessionState.lockedBunsetsuCuts.forEach(c => actualSet.add(c));
+  }
+
+  let isCorrect = (targetSet.size === actualSet.size);
+  if (isCorrect) {
+    for (let item of targetSet) {
+      if (!actualSet.has(item)) {
+        isCorrect = false;
+        break;
+      }
+    }
+  }
+
+  const fb = document.getElementById('feedbackArea');
+
+  // 基本レッスン（ステップ2：一人練習）の判定処理
+  if (sessionState.course === 'basic') {
+    sessionState.isQuestionFinished = true;
+    document.getElementById('checkBtn').style.display = 'none';
+    document.getElementById('clearBtn').style.display = 'none';
+    document.getElementById('hintBtn').style.display = 'none';
+    renderSentence({ targetSet, actualSet });
+
+    if (isCorrect) {
+      fb.className = 'feedback-area success';
+      fb.innerHTML = `<div class="feedback-title">🎉 大正解！基本をバッチリ理解できました！</div>
+        <div>自分の力だけで正しく区切ることができましたね。次は「初級編」にも挑戦してみよう！</div>` + buildBreakdownHTML(qObj);
+      const resBtn = document.getElementById('toResultBtn');
+      resBtn.style.display = 'inline-block';
+      resBtn.className = 'btn btn-next';
+      resBtn.textContent = '完了画面へ進む 🏆';
+    } else {
+      const tipText = sessionState.mode === 'bunsetsu'
+        ? '「〜ネ」と声に出して不自然にならないところで区切るのがポイントです。'
+        : '「1つの意味＝1つの単語」の合言葉どおり、物や動作を表す言葉と、それにくっつく「は・が・を・に」などの言葉を分けるのがポイントです。';
+      fb.className = 'feedback-area error';
+      fb.innerHTML = `<div class="feedback-title">💡 惜しい！詳しい解説を確認しよう</div>
+        <div>「×」は切りすぎた場所、「ここ」は区切りが足りなかった場所です。${tipText}</div>`
+        + buildBreakdownHTML(qObj)
+        + `<div style="margin-top:10px; font-weight:bold;">解説を確認したら、下のボタンから別の問題にもう一度挑戦してみよう！</div>`;
+      document.getElementById('retrySoloBtn').style.display = 'inline-block';
+    }
+    return;
+  }
+
+  // モード3のStep1クリア時はStep2へ移行
+  if (isCorrect && sessionState.mode === 'step' && sessionState.stepPhase === 1) {
+    sessionState.lockedBunsetsuCuts = new Set(bunsetsuBoundaries);
+    sessionState.userCuts.clear();
+    sessionState.stepPhase = 2;
+    fb.className = 'feedback-area success';
+    fb.innerHTML = `<div class="feedback-title">⭕ STEP 1（文節分け）クリア！</div>
+      <div>そのままSTEP 2に進みます。青い文節の区切りの中にある言葉を、「1つの意味＝1つの単語」で分けてみよう！</div>`;
+    renderGameUI();
+    return;
+  }
+
+  sessionState.isQuestionFinished = true;
+  document.getElementById('checkBtn').style.display = 'none';
+  document.getElementById('clearBtn').style.display = 'none';
+  document.getElementById('hintBtn').style.display = 'none';
+
+  renderSentence({ targetSet, actualSet });
+
+  const commonTip = isBunsetsuPhase
+    ? '「〜ネ」と声に出して、意味が自然に通じるまとまりごとに区切るのがコツです。'
+    : '「1つの意味 ＝ 1つの単語」の合言葉どおり、物や動作を表す言葉と、それにくっつく言葉・意味を添える言葉ごとに分けるのがコツです。';
+
+  if (isCorrect) {
+    sessionState.correctCount++;
+    if (sessionState.course === 'endless' && sessionState.correctCount > bestStreaks[sessionState.mode]) {
+      bestStreaks[sessionState.mode] = sessionState.correctCount;
+      saveBestStreaks();
+    }
+
+    const pill = document.getElementById('progressPill');
+    if (sessionState.course === 'endless') {
+      pill.textContent = `🔥 現在 ${sessionState.correctCount} 問連続正解中（第 ${sessionState.qPointer + 1} / 100 問）`;
+    } else {
+      pill.textContent = `第 ${sessionState.qPointer + 1} / ${sessionState.queue.length} 問（正解: ${sessionState.correctCount}）`;
+    }
+
+    fb.className = 'feedback-area success';
+    fb.innerHTML = `<div class="feedback-title">🎉 大正解！よくできました！</div>` + buildBreakdownHTML(qObj);
+
+    const hasMore = sessionState.qPointer < sessionState.queue.length - 1;
+    if (hasMore) {
+      const nextBtn = document.getElementById('nextStepBtn');
+      nextBtn.style.display = 'inline-block';
+      nextBtn.textContent = '次の問題へ ➡';
+    } else {
+      document.getElementById('toResultBtn').style.display = 'inline-block';
+      document.getElementById('toResultBtn').className = 'btn btn-next';
+      document.getElementById('toResultBtn').textContent = '最終結果を見る 🏆';
+    }
+  } else {
+    fb.className = 'feedback-area error';
+    if (sessionState.course === 'endless') {
+      fb.innerHTML = `<div class="feedback-title">💥 残念！ここで連続正解ストップ！</div>
+        <div>「×」は切りすぎた場所、「ここ」は区切りが足りなかった場所です。${commonTip}</div>` + buildBreakdownHTML(qObj);
+      document.getElementById('toResultBtn').style.display = 'inline-block';
+      document.getElementById('toResultBtn').className = 'btn btn-result';
+      document.getElementById('toResultBtn').textContent = '結果画面へ進む ➡';
+    } else {
+      fb.innerHTML = `<div class="feedback-title">❌ 惜しい！不正解です</div>
+        <div>「×」は切りすぎた場所、「ここ」は区切りが足りなかった場所です。${commonTip}</div>` + buildBreakdownHTML(qObj);
+      const hasMore = sessionState.qPointer < sessionState.queue.length - 1;
+      if (hasMore) {
+        const nextBtn = document.getElementById('nextStepBtn');
+        nextBtn.style.display = 'inline-block';
+        nextBtn.textContent = '次の問題へ ➡';
+      } else {
+        document.getElementById('toResultBtn').style.display = 'inline-block';
+        document.getElementById('toResultBtn').className = 'btn btn-next';
+        document.getElementById('toResultBtn').textContent = '結果を見る ➡';
+      }
+    }
+  }
+}
+
+function nextQuestion() {
+  if (sessionState.course === 'basic' && sessionState.basicStage === 1) {
+    startBasicSoloStage();
+    return;
+  }
+  sessionState.qPointer++;
+  prepareQuestion();
+}
+
+function buildBreakdownHTML(qObj) {
+  let chipsHTML = qObj.b.map(bItem => {
+    const wordsHTML = bItem.w.map(w => `<span class="tango-unit">${w}</span>`).join('');
+    return `<span class="bunsetsu-chip">${wordsHTML}</span>`;
+  }).join('');
+
+  let notesHTML = qObj.b.map(bItem => `・<strong>${bItem.w.join(' / ')}</strong> ： ${bItem.note}`).join('<br>');
+
+  return `
+    <div class="breakdown-display">
+      <div style="font-size:0.78rem; color:#475569; margin-bottom:4px;">【正解のまとまり】青い枠が「文節」、中の黄色が「1つの意味＝1つの単語」</div>
+      ${chipsHTML}
+      <div class="grammar-note">${notesHTML}</div>
+    </div>
+  `;
+}
+
+function showResultScreen() {
+  const { mode, course, correctCount, queue } = sessionState;
+  const card = document.getElementById('resultCard');
+  const confetti = document.getElementById('confettiContainer');
+  const iconEl = document.getElementById('resultIcon');
+  const subtitleEl = document.getElementById('resultCourseLabel');
+  const badgeArea = document.getElementById('perfectBadgeArea');
+  const scoreEl = document.getElementById('resultScoreText');
+  const msgEl = document.getElementById('resultMessage');
+
+  card.classList.remove('perfect-100');
+  confetti.innerHTML = '';
+  badgeArea.innerHTML = '';
+
+  subtitleEl.textContent = `${MODE_NAMES[mode]} ｜ ${COURSE_NAMES[course]}`;
+
+  if (course === 'basic') {
+    iconEl.textContent = '🌱';
+    scoreEl.textContent = `${MODE_NAMES[mode]}の基本 クリア！`;
+    msgEl.textContent = `おめでとうございます！基本の区切り方をしっかりマスターできました。次は「初級編」に挑戦してみましょう！`;
+  } else if (course === 'endless') {
+    if (correctCount === 100) {
+      card.classList.add('perfect-100');
+      iconEl.textContent = '👑';
+      badgeArea.innerHTML = `<div class="perfect-banner">✨祝・全100問パーフェクト完全制覇✨</div>`;
+      scoreEl.textContent = `100問連続正解！！`;
+      msgEl.innerHTML = `<strong>信じられない偉業です！</strong><br>全100問を一度も間違えずに完全クリアしました！あなたは文節・単語分けの真のマスターです！`;
+      launchConfetti();
+    } else {
+      iconEl.textContent = correctCount >= 30 ? '🏆' : (correctCount >= 10 ? '🎖️' : '🔥');
+      scoreEl.textContent = `${correctCount}問連続正解！`;
+      if (correctCount === 0) {
+        msgEl.textContent = `1問目でつまずいてしまいました！解説をよく読んで、もう一回チャレンジしよう！`;
+      } else if (correctCount < 10) {
+        msgEl.textContent = `ナイスファイト！まずは10問連続正解を目指して再挑戦してみよう！`;
+      } else if (correctCount < 50) {
+        msgEl.textContent = `すごい集中力です！言葉のまとまりがしっかり見抜けるようになってきていますね！`;
+      } else {
+        msgEl.textContent = `圧倒的な実力です！夢の100問連続正解まであと少し！`;
+      }
+    }
+  } else {
+    const total = queue.length;
+    iconEl.textContent = correctCount === total ? '🎉' : (correctCount >= 7 ? '👏' : '📘');
+    scoreEl.textContent = `${total}問中 ${correctCount}問 正解！`;
+    if (correctCount === total) {
+      msgEl.textContent = `全問正解パーフェクト！次のレベルや連続正解チャレンジにも挑戦してみよう！`;
+    } else if (correctCount >= 7) {
+      msgEl.textContent = `よくできました！間違えた問題の解説を思い出しながら全問正解を目指そう！`;
+    } else {
+      msgEl.textContent = `コツをつかめば必ずできるようになります！ヒント機能も使いながら再挑戦しよう！`;
+    }
+  }
+
+  switchScreen('resultScreen');
+}
+
+function launchConfetti() {
+  const container = document.getElementById('confettiContainer');
+  const colors = ['#f59e0b', '#ef4444', '#3b82f6', '#10b981', '#8b5cf6', '#ec4899'];
+  for (let i = 0; i < 45; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.backgroundColor = colors[i % colors.length];
+    piece.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
+    piece.style.animationDelay = (Math.random() * 1.5) + 's';
+    container.appendChild(piece);
+  }
+}
+
+loadBestStreaks();
+</script>
+</body>
+</html>
